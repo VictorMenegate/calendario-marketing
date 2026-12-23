@@ -2,17 +2,18 @@
 
 Planejamento semanal de campanhas para uma equipe pequena: o calendário do mês com as campanhas em faixas, quanto cada semana ocupa da capacidade e a rolagem automática do que não foi feito.
 
-![Mês com as campanhas em faixas, as tarefas de cada dia e a ocupação da equipe por semana](docs/inicio.png)
+![Calendário de dezembro em tela cheia, com as campanhas em faixas coloridas, as tarefas de cada dia e a ocupação da equipe por semana e por mês](docs/inicio.png)
 
 A loja, as pessoas e as campanhas são fictícias. Não há integração com rede social, e-mail ou anúncio: o app planeja, não publica.
 
 ## O que faz
 
+- **Fita dos meses**: doze meses na lateral, cada um com a parte da capacidade já ocupada. Leva a tela aberta para aquele mês.
 - **Mês**: campanhas em faixas, tarefas por dia, feriados e datas comerciais, e a ocupação de cada semana na margem. Filtra por pessoa, tipo e canal. Arraste uma tarefa para remarcar, ou uma faixa para mover a campanha com as tarefas abertas dela.
-- **Semana**: quadro de pessoas por dia, com a carga de cada uma. Quem passa da capacidade recebe uma sugestão do que adiar e para quando. A fila ordena por pontos e mostra de onde eles vieram.
+- **Semana**: quadro de pessoas por dia, com a carga de cada uma e a altura do bloco seguindo as horas. Quem passa da capacidade recebe uma sugestão do que adiar e para quando. A fila ordena por pontos e mostra de onde eles vieram.
 - **Rolagem**: o que ficou aberto vai para a semana seguinte e guarda quantas vezes já rolou. Tarefa de data fixa não rola, vira perdida.
-- **Campanhas** em linha do tempo, com o avanço.
-- **Datas**: doze meses de feriados e datas comerciais, com as que ainda não têm campanha.
+- **Campanhas**: as que estão no ar em destaque, e todas em linha do tempo, com o avanço.
+- **Datas**: contagem para a próxima data de venda e doze meses de feriados e datas comerciais, com as que ainda não têm campanha.
 - **Relatório** da semana, com o que foi feito, rolou ou se perdeu, e texto para copiar.
 - **Equipe**: horas por semana, ausências e ocupação das próximas seis semanas.
 - **Exportação** em iCalendar (`.ics`), de tudo ou de uma pessoa.
@@ -51,7 +52,7 @@ Para desenvolver, `pnpm dev` abre a interface em http://localhost:5173 com a API
 
 **O `.ics` é escrito à mão.** São poucas regras, mas fáceis de errar: escape de vírgula, ponto e vírgula, barra e quebra; dobra em 75 octetos, não caracteres, sem partir um acento; e fim exclusivo em evento de dia inteiro. Os testes conferem cada uma delas; o arquivo não foi testado em todos os programas de agenda.
 
-O que ele não resolve: não há login nem permissão, então o `.ics` e a API são abertos a quem alcança o servidor. Não há tarefa recorrente nem dependência entre tarefas. A capacidade supõe cinco dias úteis iguais, e feriado estadual ou municipal não entra. Arrastar é só com mouse: no toque, muda-se o dia dentro da tarefa. Uma tarefa conta na semana em que estava planejada, mesmo se foi feita antes.
+O que ele não resolve: a fita consulta o calendário de cada um dos doze meses, o que serve para uma equipe pequena mas pediria uma rota própria com muito mais tarefas. não há login nem permissão, então o `.ics` e a API são abertos a quem alcança o servidor. Não há tarefa recorrente nem dependência entre tarefas. A capacidade supõe cinco dias úteis iguais, e feriado estadual ou municipal não entra. Arrastar é só com mouse: no toque, muda-se o dia dentro da tarefa. Uma tarefa conta na semana em que estava planejada, mesmo se foi feita antes.
 
 ## Estrutura
 
