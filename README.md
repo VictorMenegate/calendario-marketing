@@ -2,6 +2,8 @@
 
 Planejamento semanal de campanhas para uma equipe pequena: o calendário do mês com as campanhas em faixas, quanto cada semana ocupa da capacidade e a rolagem automática do que não foi feito.
 
+**[Abrir no navegador](https://victormenegate.github.io/projetos/calendario-marketing/)**, sem instalar nada. Feito com React, TypeScript, API REST em Node.js, SQL, testes automatizados, Docker e integração contínua.
+
 ![Calendário de dezembro em tela cheia, com as campanhas em faixas coloridas, as tarefas de cada dia e a ocupação da equipe por semana e por mês](docs/inicio.png)
 
 A loja, as pessoas e as campanhas são fictícias. Não há integração com rede social, e-mail ou anúncio: o app planeja, não publica.
