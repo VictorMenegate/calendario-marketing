@@ -44,12 +44,12 @@ export function FormTarefa({ id, inicial, aoFechar }: { id?: number; inicial?: P
   }
   const apagar = async () => { if (await tentar(() => api(`/api/tarefas/${id}`, 'DELETE'), 'Apagada')) { void mudou(); aoFechar() } }
   return (
-    <Dialogo titulo={t ? 'Tarefa' : 'Nova tarefa'} aoFechar={aoFechar} pe={<>
+    <Dialogo rotulo={t ? 'Tarefa' : 'Nova tarefa'} titulo={f.titulo.trim() || undefined} cor={f.campanhaId ? `cor-${base.campanhas.find((c) => c.id === f.campanhaId)?.cor}` : ''} aoFechar={aoFechar} pe={<>
       {t && !t.rolagens && t.situacao !== 'feita' && <Botao tipo="perigo" onClick={apagar}>Apagar</Botao>}<span className="cresce" />
       <Botao tipo="primario" disabled={!f.titulo.trim() || !f.dia || !(minutos >= 15)} onClick={salvar}>Salvar</Botao></>}>
       {t && <div className="segmentos" role="group" aria-label="Situação">{Object.entries(SITUACOES).map(([k, v]) => <button type="button" key={k} aria-pressed={t.situacao === k} onClick={() => situar(k as Situacao)}>{v}</button>)}</div>}
       <Campo rotulo="Título">{(i) => <input id={i} autoFocus={!t} maxLength={120} value={f.titulo} onChange={(e) => muda('titulo')(e.target.value)} />}</Campo>
-      <div className="grade g-par">
+      <div className="par">
         <Campo rotulo="Tipo">{(i) => <select id={i} value={f.tipo} onChange={(e) => muda('tipo')(e.target.value as Tipo)}>{Object.entries(TIPOS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>}</Campo>
         <Campo rotulo="Canal">{(i) => <select id={i} value={f.canal} onChange={(e) => muda('canal')(e.target.value as Canal)}>{Object.entries(CANAIS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>}</Campo>
         <Campo rotulo="Responsável">{(i) => <select id={i} value={f.pessoaId ?? ''} onChange={(e) => muda('pessoaId')(Number(e.target.value) || null)}><option value="">Ninguém</option>{base.pessoas.filter((p) => p.ativa || p.id === f.pessoaId).map((p) => <option key={p.id} value={p.id}>{p.nome}</option>)}</select>}</Campo>
@@ -61,7 +61,7 @@ export function FormTarefa({ id, inicial, aoFechar }: { id?: number; inicial?: P
       </div>
       <label className="marcar"><input type="checkbox" checked={f.fixa} onChange={(e) => muda('fixa')(e.target.checked)} />Data fixa, não rola</label>
       <Campo rotulo="Nota">{(i) => <textarea id={i} rows={2} maxLength={2000} value={f.nota} onChange={(e) => muda('nota')(e.target.value)} />}</Campo>
-      {t && t.historico.length > 0 && <div className="historico"><h3>Rolou {t.historico.length} {t.historico.length === 1 ? 'vez' : 'vezes'}</h3><ol>{t.historico.map((h) => <li key={h.deSemana}>{semanaCurta(h.deSemana)} <span>{diaCurto(h.deDia)} → {diaCurto(h.paraDia)}</span></li>)}</ol></div>}
+      {t && t.historico.length > 0 && <div className="historico"><h3>Rolou {t.historico.length} {t.historico.length === 1 ? 'vez' : 'vezes'}</h3><ol>{t.historico.map((h) => <li key={h.deSemana}>{semanaCurta(h.deSemana)} <span>{diaCurto(h.deDia)} a {diaCurto(h.paraDia)}</span></li>)}</ol></div>}
     </Dialogo>
   )
 }

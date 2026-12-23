@@ -1,75 +1,47 @@
 import { useEffect, useId, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from 'react'
-import { useRota } from './rota.ts'
 
-export type Tom = 'neutro' | 'bom' | 'aviso' | 'ruim' | 'destaque'
+export type Tom = 'bom' | 'aviso' | 'ruim'
 
-export function Casca(p: { nome: string; itens: { para: string; rotulo: string; conta?: number }[]; children: ReactNode; rodape?: ReactNode }) {
-  const { caminho } = useRota()
-  return (
-    <div className="casca">
-      <aside className="trilho">
-        <a className="marca" href="#/"><i aria-hidden="true" />{p.nome}</a>
-        <nav aria-label="Principal">
-          {p.itens.map((i) => {
-            const ativo = i.para === '/' ? caminho === '/' : caminho === i.para || caminho.startsWith(`${i.para}/`)
-            return <a key={i.para} href={`#${i.para}`} aria-current={ativo ? 'page' : undefined}>{i.rotulo}{i.conta ? <b>{i.conta}</b> : null}</a>
-          })}
-        </nav>
-        {p.rodape && <div className="trilho-pe">{p.rodape}</div>}
-      </aside>
-      <main>{p.children}</main>
-    </div>
-  )
-}
-export const Topo = (p: { titulo: string; sub?: ReactNode; children?: ReactNode }) => (
-  <header className="topo"><div><h1>{p.titulo}</h1>{p.sub && <p>{p.sub}</p>}</div><div className="acoes">{p.children}</div></header>
+const TRACOS = {
+  esquerda: 'M14 4 6 12l8 8', direita: 'm10 4 8 8-8 8', cima: 'm4 15 8-8 8 8', baixo: 'm4 9 8 8 8-8', mais: 'M12 3v18M3 12h18', fechar: 'm5 5 14 14M19 5 5 19',
+  feito: 'm4 13 5 5L20 6', rolou: 'M20 12a8 8 0 1 1-2.6-5.9M20 2v5h-5', baixar: 'M12 3v12m-6-5 6 6 6-6M4 21h16', copiar: 'M8 8V3h13v13h-5M3 8h13v13H3z', seguir: 'M3 12h17m-7-7 7 7-7 7',
+} as const
+export const Icone = ({ nome, tam = 16 }: { nome: keyof typeof TRACOS; tam?: number }) => (
+  <svg className="icone" width={tam} height={tam} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" aria-hidden="true"><path d={TRACOS[nome]} /></svg>
 )
-export function Botao({ tipo = 'comum', pequeno, className = '', ...r }: ButtonHTMLAttributes<HTMLButtonElement> & { tipo?: 'comum' | 'primario' | 'perigo' | 'fantasma'; pequeno?: boolean }) {
-  return <button type="button" {...r} className={`btn btn-${tipo} ${pequeno ? 'btn-p' : ''} ${className}`} />
-}
-export const Selo = (p: { tom?: Tom; children: ReactNode }) => <span className={`selo selo-${p.tom ?? 'neutro'}`}>{p.children}</span>
-export const Cartao = (p: { titulo?: ReactNode; acao?: ReactNode; className?: string; children: ReactNode }) => (
-  <section className={`cartao ${p.className ?? ''}`}>{(p.titulo || p.acao) && <header><h2>{p.titulo}</h2>{p.acao}</header>}{p.children}</section>
+
+export const Topo = (p: { titulo: ReactNode; sub?: ReactNode; children?: ReactNode }) => (
+  <header className="topo"><h1>{p.titulo}</h1>{p.sub && <p>{p.sub}</p>}<div className="acoes">{p.children}</div></header>
 )
-export const Numeros = (p: { itens: { rotulo: string; valor: ReactNode; nota?: ReactNode; tom?: Tom }[] }) => (
-  <dl className="numeros">{p.itens.map((i) => <div key={i.rotulo}><dt>{i.rotulo}</dt><dd>{i.valor}</dd>{i.nota && <small className={`tom-${i.tom ?? 'neutro'}`}>{i.nota}</small>}</div>)}</dl>
-)
-export interface Coluna<T> { titulo: string; ver: (l: T) => ReactNode; num?: boolean; largura?: string }
-export function Tabela<T>(p: { linhas: T[]; colunas: Coluna<T>[]; chave: (l: T) => string | number; aoAbrir?: (l: T) => void; vazio?: string }) {
-  if (!p.linhas.length) return <Vazio>{p.vazio ?? 'Nada por aqui'}</Vazio>
-  return (
-    <div className="rolagem"><table>
-      <thead><tr>{p.colunas.map((c, i) => <th key={i} className={c.num ? 'num' : ''} style={{ width: c.largura }}>{c.titulo}</th>)}</tr></thead>
-      <tbody>{p.linhas.map((l) => (
-        <tr key={p.chave(l)} className={p.aoAbrir ? 'abre' : ''} tabIndex={p.aoAbrir ? 0 : undefined}
-          onClick={p.aoAbrir && ((e) => { if (!(e.target as HTMLElement).closest('button,a,input,select')) p.aoAbrir!(l) })}
-          onKeyDown={p.aoAbrir && ((e) => { if (e.key === 'Enter' && e.target === e.currentTarget) p.aoAbrir!(l) })}>
-          {p.colunas.map((c, i) => <td key={i} className={c.num ? 'num' : ''}>{c.ver(l)}</td>)}
-        </tr>))}</tbody>
-    </table></div>
-  )
+export function Botao({ tipo = 'comum', className = '', ...r }: ButtonHTMLAttributes<HTMLButtonElement> & { tipo?: 'comum' | 'primario' | 'perigo' | 'icone' }) {
+  return <button type="button" {...r} className={`btn btn-${tipo} ${className}`} />
 }
 export const Vazio = (p: { children: ReactNode }) => <div className="vazio">{p.children}</div>
 export function Estado(p: { carregando: boolean; erro?: string; children: ReactNode }) {
   if (p.erro) return <div className="erro" role="alert">{p.erro}</div>
-  if (p.carregando) return <div className="carregando" role="status" aria-label="Carregando"><i /><i /><i /></div>
+  if (p.carregando) return <div className="carregando" role="status" aria-label="Carregando"><i /><i /><i /><i /><i /></div>
   return <>{p.children}</>
 }
-export function Campo(p: { rotulo: string; dica?: string; children: (id: string) => ReactNode }) {
+export function Campo(p: { rotulo: string; largo?: boolean; children: (id: string) => ReactNode }) {
   const id = useId()
-  return <div className="campo"><label htmlFor={id}>{p.rotulo}</label>{p.children(id)}{p.dica && <small>{p.dica}</small>}</div>
+  return <div className={`campo ${p.largo ? 'largo' : ''}`}><label htmlFor={id}>{p.rotulo}</label>{p.children(id)}</div>
 }
 export const Abas = <T extends string>(p: { itens: { id: T; rotulo: string; conta?: number }[]; atual: T; aoTrocar: (id: T) => void }) => (
   <div className="abas" role="tablist">{p.itens.map((i) => (
-    <button type="button" role="tab" aria-selected={i.id === p.atual} key={i.id} onClick={() => p.aoTrocar(i.id)}><span data-rotulo={i.rotulo}>{i.rotulo}</span>{i.conta !== undefined && <b>{i.conta}</b>}</button>
+    <button type="button" role="tab" aria-selected={i.id === p.atual} key={i.id} onClick={() => p.aoTrocar(i.id)}>{i.rotulo}{i.conta !== undefined && <b>{i.conta}</b>}</button>
   ))}</div>
 )
-export function Dialogo(p: { titulo: string; aoFechar: () => void; children: ReactNode; pe?: ReactNode; largo?: boolean }) {
+/** Folha presa à direita: o calendário continua à vista. `cor` pinta a cabeça com a cor da campanha. */
+export function Dialogo(p: { rotulo: string; titulo?: ReactNode; destaque?: ReactNode; cor?: string; aoFechar: () => void; children: ReactNode; pe?: ReactNode }) {
   const ref = useRef<HTMLDialogElement>(null)
   useEffect(() => { if (!ref.current!.open) ref.current!.showModal() }, [])
   return (
-    <dialog ref={ref} className={p.largo ? 'largo' : ''} aria-label={p.titulo} onCancel={(e) => { e.preventDefault(); p.aoFechar() }} onMouseDown={(e) => { if (e.target === ref.current) p.aoFechar() }}>
-      <div className="dialogo"><header><h2>{p.titulo}</h2><Botao tipo="fantasma" pequeno aria-label="Fechar" onClick={p.aoFechar}>×</Botao></header><div className="dialogo-corpo">{p.children}</div>{p.pe && <footer>{p.pe}</footer>}</div>
+    <dialog ref={ref} aria-label={p.rotulo} onCancel={(e) => { e.preventDefault(); p.aoFechar() }} onMouseDown={(e) => { if (e.target === ref.current) p.aoFechar() }}>
+      <div className="folha">
+        <header className={p.cor ?? ''}>{p.destaque !== undefined && <strong>{p.destaque}</strong>}<h2>{p.titulo ?? p.rotulo}</h2><Botao tipo="icone" aria-label="Fechar" onClick={p.aoFechar}><Icone nome="fechar" /></Botao></header>
+        <div className="folha-corpo">{p.children}</div>
+        {p.pe && <footer>{p.pe}</footer>}
+      </div>
     </dialog>
   )
 }

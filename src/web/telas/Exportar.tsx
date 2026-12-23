@@ -15,8 +15,8 @@ export function Exportar({ mes, aoFechar }: { mes: string; aoFechar: () => void 
     if (await tentar(() => baixar(`/api/calendario.ics?${q}`, 'marketing.ics'), 'Arquivo gerado')) aoFechar()
   }
   return (
-    <Dialogo titulo="Exportar .ics" aoFechar={aoFechar} pe={<Botao tipo="primario" disabled={!de || !ate} onClick={enviar}>Baixar</Botao>}>
-      <div className="grade g3">
+    <Dialogo rotulo="Exportar .ics" aoFechar={aoFechar} pe={<Botao tipo="primario" disabled={!de || !ate} onClick={enviar}>Baixar</Botao>}>
+      <div className="par">
         <Campo rotulo="De">{(id) => <input id={id} type="date" value={de} onChange={(e) => setDe(e.target.value)} />}</Campo>
         <Campo rotulo="Até">{(id) => <input id={id} type="date" value={ate} onChange={(e) => setAte(e.target.value)} />}</Campo>
       </div>

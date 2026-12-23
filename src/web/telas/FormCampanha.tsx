@@ -27,18 +27,18 @@ export function FormCampanha({ inicial, aoFechar }: { inicial: Partial<Campanha>
   }
   const apagar = async () => { if (await tentar(() => api(`/api/campanhas/${salva!.id}`, 'DELETE'), 'Apagada')) { void mudou(); aoFechar() } }
   return (
-    <Dialogo titulo={salva ? 'Campanha' : 'Nova campanha'} aoFechar={aoFechar} pe={<>
+    <Dialogo rotulo={salva ? 'Campanha' : 'Nova campanha'} titulo={f.nome.trim() || undefined} cor={`cor-${f.cor}`} aoFechar={aoFechar} pe={<>
       {salva && <><Botao tipo="perigo" onClick={apagar}>Apagar</Botao><Botao onClick={() => { aoFechar(); abrir.novaTarefa({ campanhaId: salva.id, dia: salva.inicio > base.hoje ? salva.inicio : base.hoje }) }}>Nova tarefa</Botao></>}
       <span className="cresce" /><Botao tipo="primario" disabled={!f.nome.trim() || !f.inicio || !f.fim} onClick={salvar}>Salvar</Botao></>}>
       <Campo rotulo="Nome">{(i) => <input id={i} autoFocus={!salva} maxLength={80} value={f.nome} onChange={(e) => muda({ nome: e.target.value })} />}</Campo>
       <Campo rotulo="Objetivo">{(i) => <textarea id={i} rows={2} maxLength={300} value={f.objetivo} onChange={(e) => muda({ objetivo: e.target.value })} />}</Campo>
-      <div className="grade g-par">
+      <div className="par">
         <Campo rotulo="Início">{(i) => <input id={i} type="date" value={f.inicio} onChange={(e) => muda({ inicio: e.target.value })} />}</Campo>
         <Campo rotulo="Fim">{(i) => <input id={i} type="date" min={f.inicio} value={f.fim} onChange={(e) => muda({ fim: e.target.value })} />}</Campo>
       </div>
       {mudouInicio && <label className="marcar"><input type="checkbox" checked={levar} onChange={(e) => setLevar(e.target.checked)} />Levar as tarefas abertas junto</label>}
       <Campo rotulo="Peso">{(i) => <select id={i} value={f.peso} onChange={(e) => muda({ peso: Number(e.target.value) })}><option value={1}>Leve</option><option value={2}>Normal</option><option value={3}>Principal</option></select>}</Campo>
-      <div className="cores" role="radiogroup" aria-label="Cor">{CORES.map((c: Cor) => <label key={c} className={`cor-${c}`} title={c}><input type="radio" name="cor" aria-label={c} checked={f.cor === c} onChange={() => muda({ cor: c })} /></label>)}</div>
+      <div className="cores" role="radiogroup" aria-label="Cor">{CORES.map((c: Cor) => <label key={c} className={`cor-${c}`} title={c}><input type="radio" name="cor" aria-label={c} checked={f.cor === c} onChange={() => muda({ cor: c })} /><span aria-hidden="true">Aa</span></label>)}</div>
     </Dialogo>
   )
 }

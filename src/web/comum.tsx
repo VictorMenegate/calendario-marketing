@@ -5,7 +5,7 @@ import type { Pontos } from '../core/prioridade.ts'
 import { horas, type Relatorio } from '../core/relatorio.ts'
 import type { Ausencia, Campanha, Cor, Pessoa, Rolagem, Tarefa } from '../core/tipos.ts'
 import { api, useDados } from './kit/api.ts'
-import { avisar } from './kit/ui.tsx'
+import { Icone, avisar } from './kit/ui.tsx'
 
 export interface Lotacao { semana: Semana; pessoaId: number | null; carga: number; capacidade: number }
 export interface Base { hoje: Dia; semana: Semana; pessoas: Pessoa[]; campanhas: Campanha[]; config: { folgaFacultativo: boolean } }
@@ -21,13 +21,14 @@ export interface DadosEquipe { semanas: Semana[]; pessoas: Pessoa[]; ausencias: 
 
 /** Quem está na tela se inscreve; toda gravação chama `mudou` e cada um busca de novo. */
 const ouvintes = new Set<() => Promise<void>>()
+export const aoMudar = (f: () => Promise<void>) => { ouvintes.add(f); return () => { ouvintes.delete(f) } }
 export const mudou = () => Promise.all([...ouvintes].map((f) => f()))
 /** Como useDados, mas acompanha as gravações e mantém o conteúdo anterior enquanto troca de mês ou semana. */
 export function useTela<T>(url: string) {
   const { recarregar, ...r } = useDados<T>(url)
   const ultimo = useRef<T | undefined>(undefined)
   if (r.dados) ultimo.current = r.dados
-  useEffect(() => { ouvintes.add(recarregar); return () => { ouvintes.delete(recarregar) } }, [recarregar])
+  useEffect(() => aoMudar(recarregar), [recarregar])
   const dados = r.dados ?? ultimo.current
   return { dados, erro: r.erro, carregando: !dados && !r.erro }
 }
@@ -53,9 +54,11 @@ export async function mover(itens: { id: number; versao: number; dia: Dia; pesso
 export const DIAS = ['seg', 'ter', 'qua', 'qui', 'sex', 'sáb', 'dom']
 const DIAS_LONGOS = ['segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado', 'domingo']
 export const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro']
+export const maiuscula = (t: string) => t.charAt(0).toUpperCase() + t.slice(1)
 export const nomeDoMes = (dia: string) => MESES[Number(dia.slice(5, 7)) - 1]!
 export const numeroDoDia = (dia: Dia) => Number(dia.slice(8))
 export const diaCurto = (dia: Dia) => `${dia.slice(8)}/${dia.slice(5, 7)}`
+export const diaDoMes = (dia: Dia) => `${numeroDoDia(dia)} ${nomeDoMes(dia).slice(0, 3)}`
 export const diaSemana = (dia: Dia) => DIAS[diaDaSemana(dia) - 1]!
 export const diaLongo = (dia: Dia) => `${DIAS_LONGOS[diaDaSemana(dia) - 1]}, ${numeroDoDia(dia)} de ${nomeDoMes(dia)}`
 export const semanaCurta = (s: Semana) => `S${Number(s.slice(6))}`
@@ -68,14 +71,15 @@ export function periodoDaSemana(s: Semana) {
 export const Iniciais = ({ nome }: { nome?: string }) => (
   <span className={`iniciais ${nome ? '' : 'ninguem'}`} title={nome ?? 'Sem responsável'}>{nome ? nome.split(' ').filter(Boolean).slice(0, 2).map((p) => p[0]).join('') : '?'}</span>
 )
-export const Rolou = ({ vezes }: { vezes: number }) => (vezes ? <span className={`rolou ${vezes >= 3 ? 'muito' : ''}`} title={`Rolou ${vezes} ${vezes === 1 ? 'vez' : 'vezes'}`}>↻{vezes}</span> : null)
+export const Rolou = ({ vezes }: { vezes: number }) => (vezes ? <span className={`rolou ${vezes >= 3 ? 'muito' : ''}`} title={`Rolou ${vezes} ${vezes === 1 ? 'vez' : 'vezes'}`}><Icone nome="rolou" tam={10} />{vezes}</span> : null)
 
+/** Preto até a capacidade, vermelho no que passa dela. */
 export function Medidor({ carga, capacidade }: { carga: number; capacidade: number }) {
-  const passou = carga > capacidade
+  const cheio = Math.max(carga, capacidade, 1)
   return (
-    <div className={`medidor ${passou ? 'passou' : ''}`} title={`${horas(carga)} de ${horas(capacidade)}`}>
-      <div><i style={{ width: `${capacidade ? Math.min(100, (carga / capacidade) * 100) : carga ? 100 : 0}%` }} /></div>
-      <span><b>{horas(carga)}</b> / {horas(capacidade)}</span>
+    <div className={`medidor ${carga > capacidade ? 'passou' : ''}`}>
+      <div><i style={{ width: `${(Math.min(carga, capacidade) / cheio) * 100}%` }} /><i style={{ width: `${(Math.max(0, carga - capacidade) / cheio) * 100}%` }} /></div>
+      <span><b>{horas(carga)}</b> de {horas(capacidade)}</span>
     </div>
   )
 }
@@ -84,9 +88,9 @@ export function Medidor({ carga, capacidade }: { carga: number; capacidade: numb
 export function Navegar(p: { anterior: string; proximo: string; agora: string; rotulo: string; oQue: string }) {
   return (
     <nav className="navegar" aria-label={p.oQue}>
-      <a className="btn" href={`#${p.anterior}`} aria-label={`${p.oQue} anterior`}>‹</a>
+      <a className="btn" href={`#${p.anterior}`} aria-label={`${p.oQue} anterior`}><Icone nome="esquerda" /></a>
       <a className="btn" href={`#${p.agora}`}>{p.rotulo}</a>
-      <a className="btn" href={`#${p.proximo}`} aria-label={`Próximo: ${p.oQue.toLowerCase()}`}>›</a>
+      <a className="btn" href={`#${p.proximo}`} aria-label={`Próximo: ${p.oQue.toLowerCase()}`}><Icone nome="direita" /></a>
     </nav>
   )
 }
